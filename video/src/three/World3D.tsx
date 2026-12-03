@@ -299,7 +299,7 @@ const Scene: React.FC<{e: Env3; cam: Cam3; terrain: Terrain; frame: number}> = (
 };
 
 /** post stack, rendered synchronously for the current frame (no clock — Remotion drives everything) */
-const Effects: React.FC<{bloom: number; frame: number}> = ({bloom, frame}) => {
+export const Effects: React.FC<{bloom: number; frame: number}> = ({bloom, frame}) => {
 	const {gl, scene, camera, size} = useThree();
 	const fx = useMemo(() => {
 		const composer = new EffectComposer(gl, {frameBufferType: THREE.HalfFloatType, multisampling: 0});
