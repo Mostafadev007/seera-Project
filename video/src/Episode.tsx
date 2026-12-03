@@ -21,7 +21,7 @@ import {useCurrentFrame} from 'remotion';
 const cl = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
 /** an ambience/sfx clip between two global frames with fades */
-const Sfx: React.FC<{src: string; from: number; to?: number; vol: number; fadeIn?: number; fadeOut?: number; loop?: boolean}> = ({
+export const Sfx: React.FC<{src: string; from: number; to?: number; vol: number; fadeIn?: number; fadeOut?: number; loop?: boolean}> = ({
 	src, from, to, vol, fadeIn = 30, fadeOut = 60, loop = false,
 }) => {
 	const dur = to === undefined ? undefined : Math.max(2, to - from);

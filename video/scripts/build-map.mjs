@@ -244,3 +244,15 @@ const out = {
 fs.mkdirSync(path.join(root, 'src/data'), {recursive: true});
 fs.writeFileSync(path.join(root, 'src/data/map.json'), JSON.stringify(out));
 console.log('land chars', landPath.length, 'contours', contourClipped.map((c) => c.d.length));
+
+// ---- raw geometry for the 3D bake (world px, unclipped polygons) -------------------------------
+fs.mkdirSync(path.join(root, 'raw'), {recursive: true});
+fs.writeFileSync(
+	path.join(root, 'raw/geo3d.json'),
+	JSON.stringify({
+		land: landClipped,
+		byz: [byz, byzItaly, byzIslands, byzSpain].map((r) => projRing([...r, r[0]])),
+		sas: [projRing([...sas, sas[0]])],
+		rivers: [euphrates, tigris, shatt, nile, nile2].map((r) => projRing(r)),
+	}),
+);
