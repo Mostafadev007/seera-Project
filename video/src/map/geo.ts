@@ -9,6 +9,9 @@ export const ll = (lon: number, lat: number): [number, number] => proj([lon, lat
 const curve = line<[number, number]>().curve(curveCatmullRom.alpha(0.5));
 const straight = line<[number, number]>();
 
+/** an already-projected screen polyline as an SVG path */
+export const pathOf = (pts: [number, number][], smooth = true) => (smooth ? curve : straight)(pts) ?? '';
+
 /** a world-space polyline turned into a screen-space path for the current camera */
 export const screenPath = (pts: [number, number][], cam: Cam, smooth = true) =>
 	(smooth ? curve : straight)(pts.map((p) => project(cam, p))) ?? '';

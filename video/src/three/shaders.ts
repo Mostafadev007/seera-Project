@@ -85,7 +85,7 @@ void main() {
   float spot = exp(-pow(sd / uSpotR, 2.0)) * uSpot;
   vec3 night = col * vec3(0.16, 0.2, 0.32) + base * vec3(0.012, 0.018, 0.035);
   col = mix(col, night, uNight * (1.0 - spot));
-  col += base * vec3(1.0, 0.72, 0.38) * spot * 0.9;
+  col += base * vec3(1.0, 0.72, 0.38) * spot * (0.25 + 0.65 * uNight);
 
   float fog = 1.0 - exp(-pow(vDist * uFogD, 2.0));
   // dissolve the slab edges into the haze

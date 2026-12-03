@@ -6,6 +6,7 @@ import {C} from './theme';
 import {Dust, Grain, Vignette} from './components/fx';
 import {EraTimelineBar} from './components/EraTimelineBar';
 import {World} from './map/World';
+import {WorldIn3D} from './three/WorldIn3D';
 import {Scene1Title} from './scenes/Scene1';
 import {Scene2} from './scenes/Scene2';
 import {Scene3} from './scenes/Scene3';
@@ -56,10 +57,10 @@ const DustLayer: React.FC = () => {
 	return <Dust opacity={o} />;
 };
 
-export const Episode: React.FC = () => {
+export const Episode: React.FC<{three?: boolean}> = ({three = false}) => {
 	return (
 		<AbsoluteFill style={{background: C.bg}}>
-			{DBG.noMap ? null : <World />}
+			{DBG.noMap ? null : three ? <WorldIn3D /> : <World />}
 			{DBG.noDust ? null : <DustLayer />}
 
 			{/* screen-space scenes */}
@@ -76,8 +77,8 @@ export const Episode: React.FC = () => {
 			))}
 
 			<EraTimelineBar />
-			{DBG.noVig ? null : <Vignette />}
-			{DBG.noGrain ? null : <Grain opacity={0.06} />}
+			{DBG.noVig || three ? null : <Vignette />}
+			{DBG.noGrain ? null : <Grain opacity={three ? 0.035 : 0.06} />}
 
 			{/* ---------------- narration ---------------- */}
 			{START.map((s, i) => (

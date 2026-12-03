@@ -8,7 +8,7 @@ import {END, START, T} from '../timeline';
 import {clamp, EASE, EASE_IO, env, prog} from '../components/fx';
 import {Counter, MapLabel} from '../components/ui';
 import {Cam, drift, P, project} from './camera';
-import {along, densify, ll, partial, screenPath} from './geo';
+import {along, densify, ll, partial, pathOf, screenPath} from './geo';
 import {MapLayer} from './MapLayer';
 
 type Pt = [number, number];
@@ -62,10 +62,10 @@ const Dot: React.FC<{x: number; y: number; o: number; color: string; r?: number}
 	) : null;
 
 /** gold or crimson arc drawn progressively, double line like a shield rim */
-const ShieldArc: React.FC<{pts: Pt[]; cam: Cam; p: number; color: string; o: number; f: number; pulse?: number}> = ({pts, cam, p, color, o, f, pulse = 0}) => {
+const ShieldArc: React.FC<{pts: Pt[]; sp: (pts: Pt[], smooth?: boolean) => string; p: number; color: string; o: number; f: number; pulse?: number}> = ({pts, sp, p, color, o, f, pulse = 0}) => {
 	if (o <= 0.001 || p <= 0) return null;
 	const part = partial(pts, p);
-	const d = screenPath(part, cam, false);
+	const d = sp(part, false);
 	const glow = 0.25 + 0.2 * pulse * (0.5 + 0.5 * Math.sin(f / 10));
 	return (
 		<g opacity={o} fill="none" strokeLinecap="round" strokeLinejoin="round">
@@ -77,12 +77,16 @@ const ShieldArc: React.FC<{pts: Pt[]; cam: Cam; p: number; color: string; o: num
 	);
 };
 
-export const World: React.FC = () => {
+/** optional 3D mode: points are projected onto the terrain and the 3D canvas replaces the flat map */
+export type World3DMode = {pr: (p: Pt) => Pt; w: number; bg: React.ReactNode};
+
+export const World: React.FC<{three?: World3DMode}> = ({three}) => {
 	const f = useCurrentFrame();
-	const cam = drift(camera(f), f);
+	const cam: Cam = three ? {x: 0, y: 0, w: three.w} : drift(camera(f), f);
 	const e = mapEnv(f);
 	const look = mapLook(f);
-	const pr = (p: Pt) => project(cam, p);
+	const pr = three ? three.pr : (p: Pt) => project(cam, p);
+	const sp = (pts: Pt[], smooth = true) => (three ? pathOf(pts.map(pr), smooth) : screenPath(pts, cam, smooth));
 	const s = zs(cam);
 
 	if (look.visible <= 0.001) return null;
@@ -168,9 +172,9 @@ export const World: React.FC = () => {
 	return (
 		<AbsoluteFill style={{opacity: look.visible}}>
 			<AbsoluteFill style={{filter: look.blur > 0.05 ? `blur(${look.blur}px)` : undefined}}>
-				<MapLayer cam={cam} e={e} />
+				{three ? three.bg : <MapLayer cam={cam} e={e} />}
 				{/* scene-1 spotlight: the world goes dark, one light remains */}
-				{look.spot > 0.001 ? (
+				{!three && look.spot > 0.001 ? (
 					<AbsoluteFill
 						style={{
 							opacity: look.spot,
@@ -198,17 +202,17 @@ export const World: React.FC = () => {
 					{/* Euphrates highlight (scene 3 transition) */}
 					{euphO > 0.001 ? (
 						<g opacity={euphO} fill="none" strokeLinecap="round">
-							<path d={screenPath(dense.euph, cam)} stroke="#7FC4F5" strokeWidth={14} opacity={0.18} />
-							<path d={screenPath(dense.euph, cam)} stroke="#9AD3FF" strokeWidth={3} strokeDasharray="18 14" strokeDashoffset={-f * 1.2} />
+							<path d={sp(dense.euph)} stroke="#7FC4F5" strokeWidth={14} opacity={0.18} />
+							<path d={sp(dense.euph)} stroke="#9AD3FF" strokeWidth={3} strokeDasharray="18 14" strokeDashoffset={-f * 1.2} />
 						</g>
 					) : null}
 
 					{/* contested frontier between Sham and Iraq */}
 					{front > 0.001 ? (
 						<g opacity={front} fill="none" strokeLinecap="round">
-							<path d={screenPath(dense.front, cam)} stroke="#FF6A3D" strokeWidth={18} opacity={0.12 + 0.1 * Math.sin(f / 7)} />
+							<path d={sp(dense.front)} stroke="#FF6A3D" strokeWidth={18} opacity={0.12 + 0.1 * Math.sin(f / 7)} />
 							<path
-								d={screenPath(dense.front, cam)}
+								d={sp(dense.front)}
 								stroke="#FFB067"
 								strokeWidth={3}
 								strokeDasharray="14 12"
@@ -226,8 +230,8 @@ export const World: React.FC = () => {
 					) : null}
 
 					{/* Ghassanid shield and Lakhmid counter-arc */}
-					<ShieldArc pts={dense.ghassan} cam={cam} p={ghassanP} color={C.gold} o={ghassanO} f={f} pulse={pinch} />
-					<ShieldArc pts={dense.lakhm} cam={cam} p={lakhmP} color={C.sasBright} o={lakhmO} f={f} pulse={pinch} />
+					<ShieldArc pts={dense.ghassan} sp={sp} p={ghassanP} color={C.gold} o={ghassanO} f={f} pulse={pinch} />
+					<ShieldArc pts={dense.lakhm} sp={sp} p={lakhmP} color={C.sasBright} o={lakhmO} f={f} pulse={pinch} />
 					{lakhmDot > 0.001 ? (
 						<g opacity={lakhmDot}>
 							<circle cx={pr(P.hira)[0]} cy={pr(P.hira)[1]} r={40} fill="url(#redGlow)" />
@@ -314,7 +318,7 @@ export const World: React.FC = () => {
 								const p = k === 'winter' ? winterP : summerP;
 								if (p <= 0) return null;
 								const pts = partial(dense[k], p);
-								const d = screenPath(pts, cam, false);
+								const d = sp(pts, false);
 								const head = pr(pts[pts.length - 1]);
 								return (
 									<g key={k} opacity={routesO} fill="none" strokeLinecap="round" strokeLinejoin="round">
@@ -339,7 +343,7 @@ export const World: React.FC = () => {
 					{armyO > 0.001 && armyP > 0
 						? (() => {
 								const pts = partial(dense.abraha, armyP);
-								const d = screenPath(pts, cam, false);
+								const d = sp(pts, false);
 								const head = pr(pts[pts.length - 1]);
 								const tail = pr(pts[Math.max(0, pts.length - 3)]);
 								const ang = Math.atan2(head[1] - tail[1], head[0] - tail[0]);
