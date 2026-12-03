@@ -17,7 +17,7 @@ for (const [x0, rows] of [[100, 5], [510, 5]] as const) {
 		}
 	}
 }
-const TAQ: {d: string; at: number; dur: number; w?: number}[] = [
+export const TAQ: {d: string; at: number; dur: number; w?: number}[] = [
 	{d: 'M10 500 H750', at: 0, dur: 50, w: 2.5},
 	{d: 'M90 500 V150 H262 M498 150 H670 V500', at: 20, dur: 90},
 	{d: 'M258 500 V320 Q260 36 380 30 Q500 36 502 320 V500', at: 50, dur: 130, w: 3.2},

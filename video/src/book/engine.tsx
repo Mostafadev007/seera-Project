@@ -172,8 +172,8 @@ export const Seal: React.FC<{tex: THREE.Texture; x: number; z: number; f: number
 	const sq = 1 - land * 0.25;
 	const mats = useMemo(
 		() => [
-			new THREE.MeshStandardMaterial({color: '#7A1220', roughness: 0.45, metalness: 0.1}),
-			new THREE.MeshStandardMaterial({map: tex, roughness: 0.4, metalness: 0.1}),
+			new THREE.MeshStandardMaterial({color: '#7A1220', roughness: 0.7, metalness: 0.05}),
+			new THREE.MeshStandardMaterial({map: tex, roughness: 0.72, metalness: 0.05}),
 			new THREE.MeshStandardMaterial({color: '#5E0E18'}),
 		],
 		[tex],
